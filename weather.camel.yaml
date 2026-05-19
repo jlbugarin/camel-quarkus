@@ -1,0 +1,27 @@
+- route:
+    id: weather-radar-to-file
+    from:
+      id: from-timer
+      uri: timer:weatherPoller
+      parameters:
+        period: 60000
+        delay: 1000
+      steps:
+        - setHeader:
+            name: CamelHttpMethod
+            constant: GET
+        - setHeader:
+            name: Accept
+            constant: application/json
+        - to:
+            id: to-http
+            uri: https://api.weather.gov/radar/servers
+        - convertBodyTo:
+            type: java.lang.String
+        - to:
+            id: to-file
+            uri: file:D:\kaotofiles
+            parameters:
+              fileName: texto.json
+        - log:
+            message: "Archivo guardado correctamente. Tamaño: ${header.CamelHttpResponseCode}"

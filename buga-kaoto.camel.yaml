@@ -1,0 +1,21 @@
+- route:
+    id: route-bajar-feed
+    from:
+      id: from-1664
+      uri: timer
+      parameters:
+        delay: 1000
+        period: 100000
+        timerName: rss
+      steps:
+        - to:
+            id: to-http
+            uri: https
+            parameters:
+              httpUri: https://developers.redhat.com/blog/feed
+        - to:
+            id: to-3845
+            uri: file
+            parameters:
+              directoryName: D:\kaotofiles
+              fileName: feed-${date:now:yyyyMMdd-HHmmss}.xml

@@ -1,0 +1,35 @@
+- route:
+    id: weather-radar-on-demand
+    from:
+      id: from-http
+      uri: platform-http:/consultar-radar
+      parameters:
+        httpMethodRestrict: GET
+      steps:
+        - removeHeaders:
+            pattern: "CamelHttp*"
+        - setHeader:
+            name: CamelHttpMethod
+            constant: GET
+        - setHeader:
+            name: Accept
+            constant: application/json
+        - setHeader:
+            name: User-Agent
+            constant: "MiAppCamel (correo@ejemplo.com)"
+        - to:
+            id: to-http
+            uri: https://api.weather.gov/radar/servers
+            parameters:
+              bridgeEndpoint: true
+        - convertBodyTo:
+            type: java.lang.String
+        - to:
+            id: to-file
+            uri: file:D:\kaotofiles
+            parameters:
+              fileName: weather-${date:now:yyyyMMdd-HHmmss}.json
+        - setBody:
+            constant: "Consulta realizada y archivo guardado correctamente"
+        - log:
+            message: "Petición procesada"
